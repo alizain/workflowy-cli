@@ -1,0 +1,2594 @@
+<html class="h-full">
+
+<head>
+    <style>
+        body {
+            transition: opacity ease-in 0.2s;
+        }
+
+        body[unresolved] {
+            opacity: 0;
+            display: block;
+            overflow: hidden;
+            position: relative;
+        }
+    </style>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="chrome=1">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, viewport-fit=cover">
+    <meta name="description" content="Keep up to date with Workflowy's latest product updates">
+    <link rel="shortcut icon" type="image/x-icon" href="/media/i/favicon.ico">
+
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <link rel="apple-touch-icon" href="/media/i/icon-57x57.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="/media/i/icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="/media/i/icon-114x114.png">
+    <link rel="apple-touch-startup-image" href="/media/i/workflowy-startup-image.png">
+
+    <meta name="robots" content="noindex">
+    <meta name="referrer" content="never">
+    <meta name="msapplication-TileImage" content="/media/i/logo.png">
+    <meta name="msapplication-TileColor" content="#333333">
+    <title>API Reference | Workflowy</title>
+
+    <!-- Google tag (gtag.js) -->
+    <script async="" src="https://www.googletagmanager.com/gtag/js?id=G-58EY0922SL"></script>
+    <script nonce="">
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+
+        gtag('config', 'G-58EY0922SL');
+    </script>
+</head>
+
+<body style="height: 100%"
+    class="bg-default font-workflowy leading-base text-base text-primary overflow-x-hidden _theme-default">
+    <link href="/media/themes/design.css?v=3" type="text/css" rel="stylesheet">
+    <link href="/media/themes/default.css?v=3" type="text/css" rel="stylesheet">
+    <link href="/media/themes/dark.css?v=3" type="text/css" rel="stylesheet">
+    <link href="/media/css/reset.css?v=3" type="text/css" rel="stylesheet">
+    <link href="/media/css/tailwind.css?v=3" type="text/css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script nonce="">
+        // Theme detection and application - runs immediately to prevent flash
+        (function () {
+            function getTheme() {
+                // Check localStorage first (user preference overrides system)
+                const stored = localStorage.getItem('wf-api-theme');
+                if (stored) return stored;
+
+                // Otherwise, detect system preference
+                if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    return 'dark';
+                }
+                return 'default';
+            }
+
+            function applyTheme(theme) {
+                document.body.classList.remove('_theme-default', '_theme-dark');
+                document.body.classList.add('_theme-' + theme);
+            }
+
+            // Apply theme immediately when DOM is ready
+            if (document.body) {
+                applyTheme(getTheme());
+            } else {
+                document.addEventListener('DOMContentLoaded', function () {
+                    applyTheme(getTheme());
+                });
+            }
+        })();
+    </script>
+
+    <style>
+        .font-workflowy {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
+        }
+
+        /* Essential CSS that can't be replaced with Tailwind */
+
+        /* Hamburger animation transforms - complex transforms need custom CSS */
+        #mobile-menu-toggle:checked~header .hamburger-line:nth-child(1) {
+            transform: rotate(-45deg) translate(-6px, 6px);
+        }
+
+        #mobile-menu-toggle:checked~header .hamburger-line:nth-child(2) {
+            opacity: 0;
+        }
+
+        #mobile-menu-toggle:checked~header .hamburger-line:nth-child(3) {
+            transform: rotate(45deg) translate(-6px, -6px);
+        }
+
+        /* Scroll padding for anchor links - mobile only */
+        @media (max-width: 1023px) {
+            html {
+                scroll-padding-top: 72px;
+            }
+
+            h1[id],
+            h2[id],
+            h3[id],
+            h4[id],
+            h5[id],
+            h6[id] {
+                scroll-margin-top: 72px;
+            }
+        }
+
+        /* Smooth theme transitions */
+        body {
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Theme switcher button styles */
+        .theme-switcher {
+            width: 36px;
+            height: 36px;
+            /* Don't set display here - let Tailwind classes control it */
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border-radius: 6px;
+            background: transparent;
+            border: none;
+            color: var(--wf-text-secondary);
+            font-size: 18px;
+            transition: all 0.2s ease;
+        }
+
+        /* Ensure buttons display as flex when visible */
+        .theme-switcher:not(.hidden) {
+            display: flex;
+        }
+
+        .theme-switcher:hover {
+            background-color: var(--wf-ghost-button-background-hover);
+            color: var(--wf-text-primary);
+        }
+
+        .theme-switcher:active {
+            background-color: var(--wf-ghost-button-background-active);
+        }
+
+        /* Copy button styles */
+        .copy-btn {
+            background: transparent;
+            color: var(--wf-text-secondary);
+            border: 1px solid var(--wf-border-default);
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .copy-btn:hover {
+            background-color: var(--wf-ghost-button-background-hover);
+            color: var(--wf-text-primary);
+            border-color: var(--wf-border-strong);
+        }
+
+        .copy-btn:active {
+            background-color: var(--wf-ghost-button-background-active);
+        }
+
+        /* Link styles for better visibility - only for content links, not navigation */
+        /* Explicitly remove underlines from all navigation links */
+        nav a,
+        .menu-close-link {
+            text-decoration: none !important;
+        }
+
+        /* Content area inline links (paragraphs, description lists) */
+        .flex-1.lg\:overflow-y-auto p a,
+        .flex-1.lg\:overflow-y-auto td a {
+            color: var(--wf-link-secondary);
+            text-decoration: underline;
+            text-decoration-color: var(--wf-link-secondary);
+            transition: all 0.2s ease;
+        }
+
+        .flex-1.lg\:overflow-y-auto p a:hover,
+        .flex-1.lg\:overflow-y-auto td a:hover {
+            color: var(--wf-text-primary);
+            text-decoration-color: var(--wf-text-primary);
+        }
+    </style>
+
+    <script nonce="">
+        // Auto-close mobile menu when clicking navigation links
+        document.addEventListener('DOMContentLoaded', function () {
+            const menuToggle = document.getElementById('mobile-menu-toggle');
+            const menuLinks = document.querySelectorAll('.menu-close-link');
+
+            menuLinks.forEach(function (link) {
+                link.addEventListener('click', function () {
+                    // Close the menu by unchecking the checkbox
+                    menuToggle.checked = false;
+                });
+            });
+
+            // Add copy functionality to buttons
+            document.querySelectorAll('.copy-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const pre = this.closest('section').querySelector('pre');
+                    navigator.clipboard.writeText(pre.textContent).then(function () {
+                        btn.textContent = 'Copied!';
+                        setTimeout(function () {
+                            btn.textContent = 'Copy';
+                        }, 2000);
+                    });
+                });
+            });
+
+            // Theme switcher functionality
+            function getCurrentTheme() {
+                return document.body.classList.contains('_theme-dark') ? 'dark' : 'default';
+            }
+
+            function updateThemeIcon(theme) {
+                const iconMobile = document.getElementById('theme-icon-mobile');
+                const iconDesktop = document.getElementById('theme-icon-desktop');
+
+                if (theme === 'dark') {
+                    iconMobile.className = 'fas fa-sun';
+                    iconDesktop.className = 'fas fa-sun';
+                } else {
+                    iconMobile.className = 'fas fa-moon';
+                    iconDesktop.className = 'fas fa-moon';
+                }
+            }
+
+            function toggleTheme() {
+                const currentTheme = getCurrentTheme();
+                const newTheme = currentTheme === 'dark' ? 'default' : 'dark';
+
+                // Update body class
+                document.body.classList.remove('_theme-default', '_theme-dark');
+                document.body.classList.add('_theme-' + newTheme);
+
+                // Save to localStorage
+                localStorage.setItem('wf-api-theme', newTheme);
+
+                // Update icons
+                updateThemeIcon(newTheme);
+            }
+
+            // Initialize theme icon based on current theme
+            updateThemeIcon(getCurrentTheme());
+
+            // Add click handlers to both theme toggle buttons
+            document.getElementById('theme-toggle-mobile').addEventListener('click', toggleTheme);
+            document.getElementById('theme-toggle-desktop').addEventListener('click', toggleTheme);
+        });
+    </script>
+
+    <!-- Mobile Header -->
+    <header
+        class="lg:hidden fixed top-0 left-0 right-0 h-14 bg-default border-b border-default z-[1000] flex items-center justify-between px-4 shadow-sm">
+        <div class="flex items-center">
+            <label for="mobile-menu-toggle"
+                class="flex flex-col cursor-pointer p-2 rounded hover:bg-ghost-hover transition-colors">
+                <span
+                    class="hamburger-line w-6 h-0.5 bg-[var(--wf-text-primary)] my-0.5 rounded-sm transition-all"></span>
+                <span
+                    class="hamburger-line w-6 h-0.5 bg-[var(--wf-text-primary)] my-0.5 rounded-sm transition-all"></span>
+                <span
+                    class="hamburger-line w-6 h-0.5 bg-[var(--wf-text-primary)] my-0.5 rounded-sm transition-all"></span>
+            </label>
+            <div class="text-lg font-semibold text-primary ml-3">API Reference</div>
+        </div>
+        <button id="theme-toggle-mobile" class="theme-switcher" aria-label="Toggle theme">
+            <i class="fas fa-moon" id="theme-icon-mobile"></i>
+        </button>
+    </header>
+
+    <!-- Mobile Menu Toggle Checkbox (hidden) -->
+    <input type="checkbox" id="mobile-menu-toggle" class="peer hidden">
+
+    <!-- Mobile Menu Backdrop -->
+    <label for="mobile-menu-toggle"
+        class="fixed inset-0 opacity-0 invisible transition-all z-[998] peer-checked:opacity-100 peer-checked:visible lg:hidden"
+        style="background-color: var(--wf-background-inverse-transparent)"></label>
+
+    <!-- Mobile Navigation Sidebar -->
+    <div
+        class="fixed top-0 -left-[280px] w-[280px] h-screen bg-default border-r border-default transition-transform z-[999] overflow-y-auto pointer-events-none shadow-lg peer-checked:translate-x-[280px] peer-checked:pointer-events-auto lg:hidden">
+        <div class="pt-20 px-5 pb-5">
+            <div>
+                <span class="text-lg font-bold text-primary">WorkFlowy</span>
+                <span class="text-lg text-primary">API</span>
+            </div>
+
+            <nav class="mt-6">
+                <div>
+                    <h3 class="text-base font-medium mb-4 text-secondary">Nodes</h3>
+                    <ul class="list-none p-0 m-0 space-y-1">
+                        <li><a href="#nodes-object"
+                                class="menu-close-link block w-full cursor-pointer px-3 py-2 text-sm text-secondary rounded transition-colors hover:bg-ghost-hover hover:text-primary">Node
+                                object</a></li>
+                        <li><a href="#nodes-create"
+                                class="menu-close-link block w-full cursor-pointer px-3 py-2 text-sm text-secondary rounded transition-colors hover:bg-ghost-hover hover:text-primary">Create</a>
+                        </li>
+                        <li><a href="#nodes-update"
+                                class="menu-close-link block w-full cursor-pointer px-3 py-2 text-sm text-secondary rounded transition-colors hover:bg-ghost-hover hover:text-primary">Update</a>
+                        </li>
+                        <li><a href="#nodes-retrieve"
+                                class="menu-close-link block w-full cursor-pointer px-3 py-2 text-sm text-secondary rounded transition-colors hover:bg-ghost-hover hover:text-primary">Retrieve</a>
+                        </li>
+                        <li><a href="#nodes-list"
+                                class="menu-close-link block w-full cursor-pointer px-3 py-2 text-sm text-secondary rounded transition-colors hover:bg-ghost-hover hover:text-primary">List</a>
+                        </li>
+                        <li><a href="#nodes-delete"
+                                class="menu-close-link block w-full cursor-pointer px-3 py-2 text-sm text-secondary rounded transition-colors hover:bg-ghost-hover hover:text-primary">Delete</a>
+                        </li>
+                        <li><a href="#nodes-move"
+                                class="menu-close-link block w-full cursor-pointer px-3 py-2 text-sm text-secondary rounded transition-colors hover:bg-ghost-hover hover:text-primary">Move</a>
+                        </li>
+                        <li><a href="#nodes-complete"
+                                class="menu-close-link block w-full cursor-pointer px-3 py-2 text-sm text-secondary rounded transition-colors hover:bg-ghost-hover hover:text-primary">Complete</a>
+                        </li>
+                        <li><a href="#nodes-uncomplete"
+                                class="menu-close-link block w-full cursor-pointer px-3 py-2 text-sm text-secondary rounded transition-colors hover:bg-ghost-hover hover:text-primary">Uncomplete</a>
+                        </li>
+                        <li><a href="#nodes-export"
+                                class="menu-close-link block w-full cursor-pointer px-3 py-2 text-sm text-secondary rounded transition-colors hover:bg-ghost-hover hover:text-primary">Export
+                                all</a></li>
+                    </ul>
+                </div>
+                <div class="mt-6">
+                    <h3 class="text-base font-medium mb-4 text-secondary">Targets</h3>
+                    <ul class="list-none p-0 m-0 space-y-1">
+                        <li><a href="#targets-object"
+                                class="menu-close-link block w-full cursor-pointer px-3 py-2 text-sm text-secondary rounded transition-colors hover:bg-ghost-hover hover:text-primary">Target
+                                object</a></li>
+                        <li><a href="#targets-list"
+                                class="menu-close-link block w-full cursor-pointer px-3 py-2 text-sm text-secondary rounded transition-colors hover:bg-ghost-hover hover:text-primary">List
+                                targets</a></li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+    </div>
+
+
+    <div class="min-h-full flex min-w-0 flex-col lg:h-full lg:flex-row">
+        <!-- Desktop Navigation sidebar -->
+        <div class="
+              hidden lg:block
+              w-full lg:w-64 border-b lg:border-b-0 lg:border-r border-solid border-default
+              p-3 lg:p-l box-border flex-shrink-0
+              bg-default lg:h-full lg:overflow-y-auto
+              [&amp;_a]:no-underline
+              [&amp;_a]:text-secondary
+              [&amp;_a:hover]:text-primary
+            ">
+            <div>
+                <span class="text-s font-bold">WorkFlowy</span>
+                <span class="text-s">API</span>
+            </div>
+
+            <nav class="flex flex-col gap-2 lg:gap-m mt-2 lg:mt-0">
+                <div>
+                    <h3 class="text-xs uppercase text-tertiary mb-2 lg:mb-s"><a href="#nodes" class="text-s">Nodes</a>
+                    </h3>
+                    <ul class="flex flex-wrap gap-2 lg:flex-col lg:gap-xs lg:ml-m">
+                        <li><a href="#nodes-object"
+                                class="text-xs lg:text-s px-2 py-1 lg:px-0 lg:py-0 bg-secondary lg:bg-transparent rounded lg:rounded-none">Node
+                                object</a></li>
+                        <li><a href="#nodes-create"
+                                class="text-xs lg:text-s px-2 py-1 lg:px-0 lg:py-0 bg-secondary lg:bg-transparent rounded lg:rounded-none">Create</a>
+                        </li>
+                        <li><a href="#nodes-update"
+                                class="text-xs lg:text-s px-2 py-1 lg:px-0 lg:py-0 bg-secondary lg:bg-transparent rounded lg:rounded-none">Update</a>
+                        </li>
+                        <li><a href="#nodes-retrieve"
+                                class="text-xs lg:text-s px-2 py-1 lg:px-0 lg:py-0 bg-secondary lg:bg-transparent rounded lg:rounded-none">Retrieve</a>
+                        </li>
+                        <li><a href="#nodes-list"
+                                class="text-xs lg:text-s px-2 py-1 lg:px-0 lg:py-0 bg-secondary lg:bg-transparent rounded lg:rounded-none">List</a>
+                        </li>
+                        <li><a href="#nodes-delete"
+                                class="text-xs lg:text-s px-2 py-1 lg:px-0 lg:py-0 bg-secondary lg:bg-transparent rounded lg:rounded-none">Delete</a>
+                        </li>
+                        <li><a href="#nodes-move"
+                                class="text-xs lg:text-s px-2 py-1 lg:px-0 lg:py-0 bg-secondary lg:bg-transparent rounded lg:rounded-none">Move</a>
+                        </li>
+                        <li><a href="#nodes-complete"
+                                class="text-xs lg:text-s px-2 py-1 lg:px-0 lg:py-0 bg-secondary lg:bg-transparent rounded lg:rounded-none">Complete</a>
+                        </li>
+                        <li><a href="#nodes-uncomplete"
+                                class="text-xs lg:text-s px-2 py-1 lg:px-0 lg:py-0 bg-secondary lg:bg-transparent rounded lg:rounded-none">Uncomplete</a>
+                        </li>
+                        <li><a href="#nodes-export"
+                                class="text-xs lg:text-s px-2 py-1 lg:px-0 lg:py-0 bg-secondary lg:bg-transparent rounded lg:rounded-none">Export
+                                all</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-xs uppercase text-tertiary mb-2 lg:mb-s"><a href="#targets"
+                            class="text-s">Targets</a></h3>
+                    <ul class="flex flex-wrap gap-2 lg:flex-col lg:gap-xs lg:ml-m">
+                        <li><a href="#targets-object"
+                                class="text-xs lg:text-s px-2 py-1 lg:px-0 lg:py-0 bg-secondary lg:bg-transparent rounded lg:rounded-none">Target
+                                object</a></li>
+                        <li><a href="#targets-list"
+                                class="text-xs lg:text-s px-2 py-1 lg:px-0 lg:py-0 bg-secondary lg:bg-transparent rounded lg:rounded-none">List
+                                targets</a></li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+        <div class="flex-1 flex flex-col lg:h-full lg:mt-0 mt-14">
+            <!-- Header -->
+            <div class="border-b border-solid border-default py-3 px-4 lg:py-l lg:pr-4xl flex-shrink-0">
+                <div class="flex justify-end items-center gap-4">
+                    <button id="theme-toggle-desktop" class="theme-switcher hidden lg:flex" aria-label="Toggle theme">
+                        <i class="fas fa-moon" id="theme-icon-desktop"></i>
+                    </button>
+                    <a href="/api-key" class="text-primary no-underline hover:underline text-sm lg:text-base">Get API
+                        Key</a>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div class="flex-1 lg:overflow-y-auto px-4 lg:px-0">
+                <div id="nodes" class="py-4 lg:py-3xl px-0 lg:px-4xl border-b border-solid border-default">
+                    <div class="flex gap-4 lg:gap-2xl flex-col xl:flex-row">
+                        <div class="flex-1 min-w-0">
+                            <div class="
+            flex flex-col gap-2xl
+            sticky top-l
+
+            [&amp;_h1]:text-l
+            [&amp;_li]:py-l
+            [&amp;_li]:border-b
+            [&amp;_li:last-child]:border-none
+            [&amp;_li]:border-solid
+            [&amp;_li]:border-default
+
+            [&amp;_p]:text-s
+
+            [&amp;_code]:bg-secondary
+            [&amp;_code]:px-1
+            [&amp;_code]:py-0.5
+            [&amp;_code]:rounded
+            [&amp;_code]:font-mono
+            [&amp;_code]:text-xs
+
+            [&amp;_small]:text-xs
+          ">
+
+                                <h1>Nodes</h1>
+
+                                <p>
+                                    A node is the fundamental unit of content in WorkFlowy. Each node
+                                    represents a single bullet point that can contain text, have child
+                                    nodes, and be organized hierarchically. Nodes can be expanded or
+                                    collapsed, completed, tagged, and moved around to create flexible
+                                    outlines and lists.
+                                </p>
+
+                            </div>
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+                            <div class="
+            text-sm
+            flex flex-col gap-l
+            sticky top-l
+
+            [&amp;_section]:border
+            [&amp;_section]:border-solid
+            [&amp;_section]:border-default
+            [&amp;_section]:overflow-hidden
+            [&amp;_section]:rounded-m
+            [&amp;_section_h2]:px-l
+            [&amp;_section_h2]:py-m
+            [&amp;_section_h2]:bg-secondary
+            [&amp;_section_h2]:text-xs
+            [&amp;_section_div]:p-l
+            [&amp;_section_div]:bg-inverse
+            [&amp;_section_div]:font-mono
+            [&amp;_section_div]:text-inverse
+            [&amp;_section_div]:overflow-x-auto
+            [&amp;_section_td]:py-xs
+            [&amp;_section_td:first-child]:pr-m
+            [&amp;_section_td:first-child]:text-right
+            [&amp;_section_pre]:whitespace-pre
+
+            [&amp;_article]:border
+            [&amp;_article]:border-solid
+            [&amp;_article]:border-default
+            [&amp;_article]:overflow-hidden
+            [&amp;_article]:rounded-m
+            [&amp;_article_h2]:px-l
+            [&amp;_article_h2]:py-m
+            [&amp;_article_h2]:bg-tertiary
+            [&amp;_article_h2]:text-xs
+            [&amp;_article_h2]:uppercase
+            [&amp;_article_div]:p-l
+            [&amp;_article_div]:overflow-x-auto
+            [&amp;_article_div]:bg-secondary
+            [&amp;_article_div]:font-mono
+            [&amp;_article_td]:py-xs
+            [&amp;_article_td:first-child]:pr-m
+            [&amp;_article_td:first-child]:text-right
+            [&amp;_article_pre]:whitespace-pre
+          ">
+
+                                <article>
+                                    <h2>
+                                        ENDPOINTS
+                                    </h2>
+                                    <div>
+                                        <table>
+                                            <tbody>
+                                                <tr>
+                                                    <td>POST</td>
+                                                    <td>/api/nodes</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>POST</td>
+                                                    <td>/api/nodes/:id</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>GET</td>
+                                                    <td>/api/nodes/:id</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>GET</td>
+                                                    <td>/api/nodes</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>DELETE</td>
+                                                    <td>/api/nodes/:id</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </article>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="nodes-object" class="py-4 lg:py-3xl px-0 lg:px-4xl border-b border-solid border-default">
+                    <div class="flex gap-4 lg:gap-2xl flex-col xl:flex-row">
+                        <div class="flex-1 min-w-0">
+                            <div class="
+            flex flex-col gap-2xl
+            sticky top-l
+
+            [&amp;_h1]:text-l
+            [&amp;_li]:py-l
+            [&amp;_li]:border-b
+            [&amp;_li:last-child]:border-none
+            [&amp;_li]:border-solid
+            [&amp;_li]:border-default
+
+            [&amp;_p]:text-s
+
+            [&amp;_code]:bg-secondary
+            [&amp;_code]:px-1
+            [&amp;_code]:py-0.5
+            [&amp;_code]:rounded
+            [&amp;_code]:font-mono
+            [&amp;_code]:text-xs
+
+            [&amp;_small]:text-xs
+          ">
+
+                                <h1>The Node object</h1>
+
+                                <h3>
+                                    Attributes
+                                </h3>
+                                <ul>
+                                    <li>
+                                        <code>
+            <b>id</b> <small>string</small>
+          </code>
+                                        <p>
+                                            Unique identifier of the node.
+                                        </p>
+                                    </li>
+                                    <li>
+                                        <code>
+            <b>name</b> <small>string</small>
+          </code>
+                                        <p>
+                                            The text content of the node. This is the main bullet text that appears in
+                                            your outline. Supports <a href="#formatting">formatting</a>.
+                                        </p>
+                                    </li>
+                                    <li>
+                                        <code>
+            <b>note</b> <small>string | null</small>
+          </code>
+                                        <p>
+                                            Additional note content for the node. Notes appear below the main text and
+                                            can contain extended descriptions or details.
+                                        </p>
+                                    </li>
+                                    <li>
+                                        <code>
+            <b>priority</b> <small>number</small>
+          </code>
+                                        <p>
+                                            Sort order of the node among its siblings. Lower values appear first.
+                                        </p>
+                                    </li>
+                                    <li>
+                                        <code>
+            <b>data.layoutMode</b> <small>string</small>
+          </code>
+                                        <p>
+                                            Display mode of the node. Common values include <code>"bullets"</code>
+                                            (default), <code>"todo"</code>, <code>"h1"</code>, <code>"h2"</code>,
+                                            <code>"h3"</code>.
+                                        </p>
+                                    </li>
+                                    <li>
+                                        <code>
+            <b>createdAt</b> <small>number</small>
+          </code>
+                                        <p>
+                                            Unix timestamp indicating when the node was created.
+                                        </p>
+                                    </li>
+                                    <li>
+                                        <code>
+            <b>modifiedAt</b> <small>number</small>
+          </code>
+                                        <p>
+                                            Unix timestamp indicating when the node was last modified.
+                                        </p>
+                                    </li>
+                                    <li>
+                                        <code>
+            <b>completedAt</b> <small>number | null</small>
+          </code>
+                                        <p>
+                                            Unix timestamp indicating when the node was completed. <code>null</code> if
+                                            the node is not completed.
+                                        </p>
+                                    </li>
+                                </ul>
+
+                            </div>
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+                            <div class="
+            text-sm
+            flex flex-col gap-l
+            sticky top-l
+
+            [&amp;_section]:border
+            [&amp;_section]:border-solid
+            [&amp;_section]:border-default
+            [&amp;_section]:overflow-hidden
+            [&amp;_section]:rounded-m
+            [&amp;_section_h2]:px-l
+            [&amp;_section_h2]:py-m
+            [&amp;_section_h2]:bg-secondary
+            [&amp;_section_h2]:text-xs
+            [&amp;_section_div]:p-l
+            [&amp;_section_div]:bg-inverse
+            [&amp;_section_div]:font-mono
+            [&amp;_section_div]:text-inverse
+            [&amp;_section_div]:overflow-x-auto
+            [&amp;_section_td]:py-xs
+            [&amp;_section_td:first-child]:pr-m
+            [&amp;_section_td:first-child]:text-right
+            [&amp;_section_pre]:whitespace-pre
+
+            [&amp;_article]:border
+            [&amp;_article]:border-solid
+            [&amp;_article]:border-default
+            [&amp;_article]:overflow-hidden
+            [&amp;_article]:rounded-m
+            [&amp;_article_h2]:px-l
+            [&amp;_article_h2]:py-m
+            [&amp;_article_h2]:bg-tertiary
+            [&amp;_article_h2]:text-xs
+            [&amp;_article_h2]:uppercase
+            [&amp;_article_div]:p-l
+            [&amp;_article_div]:overflow-x-auto
+            [&amp;_article_div]:bg-secondary
+            [&amp;_article_div]:font-mono
+            [&amp;_article_td]:py-xs
+            [&amp;_article_td:first-child]:pr-m
+            [&amp;_article_td:first-child]:text-right
+            [&amp;_article_pre]:whitespace-pre
+          ">
+
+                                <article>
+                                    <h2>
+                                        The Node object
+                                    </h2>
+                                    <div>
+                                        <pre>{
+      "id": "6ed4b9ca-256c-bf2e-bd70-d8754237b505",
+      "name": "This is a test outline for API examples",
+      "note": null,
+      "priority": 200,
+      "data": {
+        "layoutMode": "bullets"
+      },
+      "createdAt": 1753120779,
+      "modifiedAt": 1753120850,
+      "completedAt": null
+    }
+          </pre>
+                                    </div>
+                                </article>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="nodes-create" class="py-4 lg:py-3xl px-0 lg:px-4xl border-b border-solid border-default">
+                    <div class="flex gap-4 lg:gap-2xl flex-col xl:flex-row">
+                        <div class="flex-1 min-w-0">
+                            <div class="
+            flex flex-col gap-2xl
+            sticky top-l
+
+            [&amp;_h1]:text-l
+            [&amp;_li]:py-l
+            [&amp;_li]:border-b
+            [&amp;_li:last-child]:border-none
+            [&amp;_li]:border-solid
+            [&amp;_li]:border-default
+
+            [&amp;_p]:text-s
+
+            [&amp;_code]:bg-secondary
+            [&amp;_code]:px-1
+            [&amp;_code]:py-0.5
+            [&amp;_code]:rounded
+            [&amp;_code]:font-mono
+            [&amp;_code]:text-xs
+
+            [&amp;_small]:text-xs
+          ">
+
+                                <h1>Create a node</h1>
+
+                                <h3>
+                                    Parameters
+                                </h3>
+                                <ul>
+                                    <li>
+                                        <code>
+            <b>parent_id</b> <small>string</small>
+          </code>
+                                        <p>
+                                            The parent node identifier. Can be either a node UUID (e.g.,
+                                            <code>"6ed4b9ca-256c-bf2e-bd70-d8754237b505"</code>), a target key (e.g.,
+                                            <code>"home"</code>, <code>"inbox"</code>), or <code>"None"</code> to create
+                                            a top-level node. See <a href="#targets-list">List targets</a> to get your
+                                            available target keys.
+                                        </p>
+                                    </li>
+                                    <li>
+                                        <code>
+            <b>name</b> <small>string</small> <small>required</small>
+          </code>
+                                        <p>
+                                            The text content of the new node. Supports <a
+                                                href="#formatting">formatting</a>.
+                                        </p>
+                                    </li>
+                                    <li>
+                                        <code>
+            <b>note</b> <small>string</small>
+          </code>
+                                        <p>
+                                            Additional note content for the node. Notes appear below the main text.
+                                        </p>
+                                    </li>
+                                    <li>
+                                        <code>
+            <b>layoutMode</b> <small>string</small>
+          </code>
+                                        <p>
+                                            The display mode of the node. Common values include <code>"bullets"</code>
+                                            (default), <code>"todo"</code>, <code>"h1"</code>, <code>"h2"</code>,
+                                            <code>"h3"</code>.
+                                        </p>
+                                    </li>
+                                    <li>
+                                        <code>
+            <b>position</b> <small>string</small>
+          </code>
+                                        <p>
+                                            Where to place the new node. Options: <code>"top"</code> (default) or
+                                            <code>"bottom"</code>.
+                                        </p>
+                                    </li>
+                                </ul>
+
+                                <h2 id="formatting">Formatting</h2>
+
+                                <p>
+                                    The <code>name</code> field supports two formatting approaches: markdown syntax
+                                    (auto-parsed) or direct HTML tags.
+                                    You can also set the <code>layoutMode</code> parameter explicitly to control node
+                                    display style.
+                                </p>
+
+                                <h3>Multiline text</h3>
+                                <p>
+                                    When the <code>name</code> field contains multiple lines, the first line becomes the
+                                    parent node and subsequent lines become child nodes.
+                                    A single <code>\n</code> is joined into a space; use <code>\n\n</code> (double
+                                    newline) to create separate children.
+                                </p>
+
+                                <h3 id="formatting-layout-modes">Layout modes</h3>
+                                <p>
+                                    Set the node's display style using markdown syntax in <code>name</code> or the
+                                    <code>layoutMode</code> parameter.
+                                </p>
+                                <table class="w-full text-s border border-solid border-default">
+                                    <thead>
+                                        <tr class="border-b border-solid border-default bg-secondary">
+                                            <th
+                                                class="text-left p-2 font-semibold border-r border-solid border-default">
+                                                Markdown</th>
+                                            <th
+                                                class="text-left p-2 font-semibold border-r border-solid border-default">
+                                                layoutMode</th>
+                                            <th class="text-left p-2 font-semibold">Description</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="font-mono">
+                                        <tr class="border-b border-solid border-default">
+                                            <td class="p-2 border-r border-solid border-default"># text</td>
+                                            <td class="p-2 border-r border-solid border-default">"h1"</td>
+                                            <td class="p-2 font-sans">Level 1 header</td>
+                                        </tr>
+                                        <tr class="border-b border-solid border-default">
+                                            <td class="p-2 border-r border-solid border-default">## text</td>
+                                            <td class="p-2 border-r border-solid border-default">"h2"</td>
+                                            <td class="p-2 font-sans">Level 2 header</td>
+                                        </tr>
+                                        <tr class="border-b border-solid border-default">
+                                            <td class="p-2 border-r border-solid border-default">### text</td>
+                                            <td class="p-2 border-r border-solid border-default">"h3"</td>
+                                            <td class="p-2 font-sans">Level 3 header</td>
+                                        </tr>
+                                        <tr class="border-b border-solid border-default">
+                                            <td class="p-2 border-r border-solid border-default">#### text</td>
+                                            <td class="p-2 border-r border-solid border-default">—</td>
+                                            <td class="p-2 font-sans">Bold text</td>
+                                        </tr>
+                                        <tr class="border-b border-solid border-default">
+                                            <td class="p-2 border-r border-solid border-default">- text</td>
+                                            <td class="p-2 border-r border-solid border-default">"bullets"</td>
+                                            <td class="p-2 font-sans">Bullet point</td>
+                                        </tr>
+                                        <tr class="border-b border-solid border-default">
+                                            <td class="p-2 border-r border-solid border-default">- [ ] text</td>
+                                            <td class="p-2 border-r border-solid border-default">"todo"</td>
+                                            <td class="p-2 font-sans">Uncompleted todo</td>
+                                        </tr>
+                                        <tr class="border-b border-solid border-default">
+                                            <td class="p-2 border-r border-solid border-default">- [x] text</td>
+                                            <td class="p-2 border-r border-solid border-default">"todo"</td>
+                                            <td class="p-2 font-sans">Completed todo</td>
+                                        </tr>
+                                        <tr class="border-b border-solid border-default">
+                                            <td class="p-2 border-r border-solid border-default">```code```</td>
+                                            <td class="p-2 border-r border-solid border-default">"code-block"</td>
+                                            <td class="p-2 font-sans">Code block</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="p-2 border-r border-solid border-default">&gt; text</td>
+                                            <td class="p-2 border-r border-solid border-default">"quote-block"</td>
+                                            <td class="p-2 font-sans">Quote block</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <h3 id="formatting-inline">Inline formatting</h3>
+                                <p>
+                                    Style text within the <code>name</code> field using markdown or HTML tags.
+                                </p>
+                                <table class="w-full text-s border border-solid border-default">
+                                    <thead>
+                                        <tr class="border-b border-solid border-default bg-secondary">
+                                            <th
+                                                class="text-left p-2 font-semibold border-r border-solid border-default">
+                                                Markdown</th>
+                                            <th
+                                                class="text-left p-2 font-semibold border-r border-solid border-default">
+                                                HTML</th>
+                                            <th class="text-left p-2 font-semibold">Result</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="font-mono">
+                                        <tr class="border-b border-solid border-default">
+                                            <td class="p-2 border-r border-solid border-default">**text**</td>
+                                            <td class="p-2 border-r border-solid border-default">&lt;b&gt;text&lt;/b&gt;
+                                            </td>
+                                            <td class="p-2 font-sans"><b>bold</b></td>
+                                        </tr>
+                                        <tr class="border-b border-solid border-default">
+                                            <td class="p-2 border-r border-solid border-default">*text*</td>
+                                            <td class="p-2 border-r border-solid border-default">&lt;i&gt;text&lt;/i&gt;
+                                            </td>
+                                            <td class="p-2 font-sans"><i>italic</i></td>
+                                        </tr>
+                                        <tr class="border-b border-solid border-default">
+                                            <td class="p-2 border-r border-solid border-default">~~text~~</td>
+                                            <td class="p-2 border-r border-solid border-default">&lt;s&gt;text&lt;/s&gt;
+                                            </td>
+                                            <td class="p-2 font-sans"><s>strikethrough</s></td>
+                                        </tr>
+                                        <tr class="border-b border-solid border-default">
+                                            <td class="p-2 border-r border-solid border-default">`text`</td>
+                                            <td class="p-2 border-r border-solid border-default">
+                                                &lt;code&gt;text&lt;/code&gt;</td>
+                                            <td class="p-2 font-sans">inline code</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="p-2 border-r border-solid border-default">[text](url)</td>
+                                            <td class="p-2 border-r border-solid border-default">&lt;a
+                                                href="url"&gt;text&lt;/a&gt;</td>
+                                            <td class="p-2 font-sans">hyperlink</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <h3 id="formatting-dates">Dates</h3>
+                                <p>
+                                    Add dates to nodes using ISO 8601 format in square brackets. Invalid dates remain as
+                                    plain text.
+                                </p>
+                                <table class="w-full text-s border border-solid border-default">
+                                    <thead>
+                                        <tr class="border-b border-solid border-default bg-secondary">
+                                            <th
+                                                class="text-left p-2 font-semibold border-r border-solid border-default">
+                                                Format</th>
+                                            <th class="text-left p-2 font-semibold">Description</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="font-mono">
+                                        <tr class="border-b border-solid border-default">
+                                            <td class="p-2 border-r border-solid border-default">[YYYY-MM-DD]</td>
+                                            <td class="p-2 font-sans">Date only</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="p-2 border-r border-solid border-default">[YYYY-MM-DD HH:MM]</td>
+                                            <td class="p-2 font-sans">Date with time (24-hour)</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                            </div>
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+                            <div class="
+            text-sm
+            flex flex-col gap-l
+            sticky top-l
+
+            [&amp;_section]:border
+            [&amp;_section]:border-solid
+            [&amp;_section]:border-default
+            [&amp;_section]:overflow-hidden
+            [&amp;_section]:rounded-m
+            [&amp;_section_h2]:px-l
+            [&amp;_section_h2]:py-m
+            [&amp;_section_h2]:bg-secondary
+            [&amp;_section_h2]:text-xs
+            [&amp;_section_div]:p-l
+            [&amp;_section_div]:bg-inverse
+            [&amp;_section_div]:font-mono
+            [&amp;_section_div]:text-inverse
+            [&amp;_section_div]:overflow-x-auto
+            [&amp;_section_td]:py-xs
+            [&amp;_section_td:first-child]:pr-m
+            [&amp;_section_td:first-child]:text-right
+            [&amp;_section_pre]:whitespace-pre
+
+            [&amp;_article]:border
+            [&amp;_article]:border-solid
+            [&amp;_article]:border-default
+            [&amp;_article]:overflow-hidden
+            [&amp;_article]:rounded-m
+            [&amp;_article_h2]:px-l
+            [&amp;_article_h2]:py-m
+            [&amp;_article_h2]:bg-tertiary
+            [&amp;_article_h2]:text-xs
+            [&amp;_article_h2]:uppercase
+            [&amp;_article_div]:p-l
+            [&amp;_article_div]:overflow-x-auto
+            [&amp;_article_div]:bg-secondary
+            [&amp;_article_div]:font-mono
+            [&amp;_article_td]:py-xs
+            [&amp;_article_td:first-child]:pr-m
+            [&amp;_article_td:first-child]:text-right
+            [&amp;_article_pre]:whitespace-pre
+          ">
+
+                                <section>
+                                    <h2>
+                                        <code>POST /api/v1/nodes</code>
+                                        <button
+                                            class="copy-btn float-right px-2 py-1 text-xs border-default rounded hover:bg-ghost-hover transition-colors">Copy</button>
+                                    </h2>
+                                    <div>
+                                        <pre>curl -X POST https://workflowy.com/api/v1/nodes \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer &lt;YOUR_API_KEY&gt;" \
+      -d '{
+        "parent_id": "inbox",
+        "name": "Hello API",
+        "position": "top"
+      }' | jq
+          </pre>
+                                    </div>
+                                </section>
+
+                                <article>
+                                    <h2>
+                                        Response
+                                    </h2>
+                                    <div>
+                                        <pre>{
+      "item_id": "5b401959-4740-4e1a-905a-62a961daa8c9"
+    }
+          </pre>
+                                    </div>
+                                </article>
+
+                                <section>
+                                    <h2>
+                                        <code>POST /api/v1/nodes</code>
+                                        <button
+                                            class="copy-btn float-right px-2 py-1 text-xs border-default rounded hover:bg-ghost-hover transition-colors">Copy</button>
+                                    </h2>
+                                    <div>
+                                        <pre>curl -X POST https://workflowy.com/api/v1/nodes \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer &lt;YOUR_API_KEY&gt;" \
+      -d '{
+        "parent_id": "inbox",
+        "name": "# Project\n\n- [ ] Task one\n\n- [ ] Task two"
+      }' | jq
+          </pre>
+                                    </div>
+                                </section>
+
+                                <section>
+                                    <h2>
+                                        <code>POST /api/v1/nodes</code>
+                                        <button
+                                            class="copy-btn float-right px-2 py-1 text-xs border-default rounded hover:bg-ghost-hover transition-colors">Copy</button>
+                                    </h2>
+                                    <div>
+                                        <pre>curl -X POST https://workflowy.com/api/v1/nodes \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer &lt;YOUR_API_KEY&gt;" \
+      -d '{
+        "parent_id": "inbox",
+        "name": "**Important**: See [docs](https://example.com)"
+      }' | jq
+          </pre>
+                                    </div>
+                                </section>
+
+                                <section>
+                                    <h2>
+                                        <code>POST /api/v1/nodes</code>
+                                        <button
+                                            class="copy-btn float-right px-2 py-1 text-xs border-default rounded hover:bg-ghost-hover transition-colors">Copy</button>
+                                    </h2>
+                                    <div>
+                                        <pre>curl -X POST https://workflowy.com/api/v1/nodes \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer &lt;YOUR_API_KEY&gt;" \
+      -d '{
+        "parent_id": "inbox",
+        "name": "Meeting [2025-12-15 14:30]"
+      }' | jq
+          </pre>
+                                    </div>
+                                </section>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="nodes-update" class="py-4 lg:py-3xl px-0 lg:px-4xl border-b border-solid border-default">
+                    <div class="flex gap-4 lg:gap-2xl flex-col xl:flex-row">
+                        <div class="flex-1 min-w-0">
+                            <div class="
+            flex flex-col gap-2xl
+            sticky top-l
+
+            [&amp;_h1]:text-l
+            [&amp;_li]:py-l
+            [&amp;_li]:border-b
+            [&amp;_li:last-child]:border-none
+            [&amp;_li]:border-solid
+            [&amp;_li]:border-default
+
+            [&amp;_p]:text-s
+
+            [&amp;_code]:bg-secondary
+            [&amp;_code]:px-1
+            [&amp;_code]:py-0.5
+            [&amp;_code]:rounded
+            [&amp;_code]:font-mono
+            [&amp;_code]:text-xs
+
+            [&amp;_small]:text-xs
+          ">
+
+                                <h1>Update a node</h1>
+
+                                <p>
+                                    Updates the specified node by setting the values of the parameters passed. Any
+                                    parameters not provided will be left unchanged.
+                                </p>
+
+                                <h3>
+                                    Parameters
+                                </h3>
+                                <ul>
+                                    <li>
+                                        <code>
+            <b>id</b> <small>string</small> <small>required</small>
+          </code>
+                                        <p>
+                                            The identifier of the node to update.
+                                        </p>
+                                    </li>
+                                    <li>
+                                        <code>
+            <b>name</b> <small>string</small>
+          </code>
+                                        <p>
+                                            The text content of the node. Supports <a href="#formatting">formatting</a>.
+                                        </p>
+                                    </li>
+                                    <li>
+                                        <code>
+            <b>note</b> <small>string</small>
+          </code>
+                                        <p>
+                                            The note content of the node.
+                                        </p>
+                                    </li>
+                                    <li>
+                                        <code>
+            <b>layoutMode</b> <small>string</small>
+          </code>
+                                        <p>
+                                            The display mode of the node.
+                                        </p>
+                                    </li>
+                                </ul>
+
+                            </div>
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+                            <div class="
+            text-sm
+            flex flex-col gap-l
+            sticky top-l
+
+            [&amp;_section]:border
+            [&amp;_section]:border-solid
+            [&amp;_section]:border-default
+            [&amp;_section]:overflow-hidden
+            [&amp;_section]:rounded-m
+            [&amp;_section_h2]:px-l
+            [&amp;_section_h2]:py-m
+            [&amp;_section_h2]:bg-secondary
+            [&amp;_section_h2]:text-xs
+            [&amp;_section_div]:p-l
+            [&amp;_section_div]:bg-inverse
+            [&amp;_section_div]:font-mono
+            [&amp;_section_div]:text-inverse
+            [&amp;_section_div]:overflow-x-auto
+            [&amp;_section_td]:py-xs
+            [&amp;_section_td:first-child]:pr-m
+            [&amp;_section_td:first-child]:text-right
+            [&amp;_section_pre]:whitespace-pre
+
+            [&amp;_article]:border
+            [&amp;_article]:border-solid
+            [&amp;_article]:border-default
+            [&amp;_article]:overflow-hidden
+            [&amp;_article]:rounded-m
+            [&amp;_article_h2]:px-l
+            [&amp;_article_h2]:py-m
+            [&amp;_article_h2]:bg-tertiary
+            [&amp;_article_h2]:text-xs
+            [&amp;_article_h2]:uppercase
+            [&amp;_article_div]:p-l
+            [&amp;_article_div]:overflow-x-auto
+            [&amp;_article_div]:bg-secondary
+            [&amp;_article_div]:font-mono
+            [&amp;_article_td]:py-xs
+            [&amp;_article_td:first-child]:pr-m
+            [&amp;_article_td:first-child]:text-right
+            [&amp;_article_pre]:whitespace-pre
+          ">
+
+                                <section>
+                                    <h2>
+                                        <code>POST /api/v1/nodes/:id</code>
+                                        <button
+                                            class="copy-btn float-right px-2 py-1 text-xs border-default rounded hover:bg-ghost-hover transition-colors">Copy</button>
+                                    </h2>
+                                    <div>
+                                        <pre>curl -X POST https://workflowy.com/api/v1/nodes/:id \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer &lt;YOUR_API_KEY&gt;" \
+      -d '{
+        "name": "Updated node title"
+      }' | jq
+          </pre>
+                                    </div>
+                                </section>
+
+                                <article>
+                                    <h2>
+                                        Response
+                                    </h2>
+                                    <div>
+                                        <pre>{
+      "status": "ok"
+    }
+          </pre>
+                                    </div>
+                                </article>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="nodes-retrieve" class="py-4 lg:py-3xl px-0 lg:px-4xl border-b border-solid border-default">
+                    <div class="flex gap-4 lg:gap-2xl flex-col xl:flex-row">
+                        <div class="flex-1 min-w-0">
+                            <div class="
+            flex flex-col gap-2xl
+            sticky top-l
+
+            [&amp;_h1]:text-l
+            [&amp;_li]:py-l
+            [&amp;_li]:border-b
+            [&amp;_li:last-child]:border-none
+            [&amp;_li]:border-solid
+            [&amp;_li]:border-default
+
+            [&amp;_p]:text-s
+
+            [&amp;_code]:bg-secondary
+            [&amp;_code]:px-1
+            [&amp;_code]:py-0.5
+            [&amp;_code]:rounded
+            [&amp;_code]:font-mono
+            [&amp;_code]:text-xs
+
+            [&amp;_small]:text-xs
+          ">
+
+                                <h1>Retrieve a node</h1>
+
+                                <p>
+                                    Retrieves the details of an existing node. Supply the unique node ID and WorkFlowy
+                                    will return the corresponding node information.
+                                </p>
+
+                                <h3>
+                                    Parameters
+                                </h3>
+                                <ul>
+                                    <li>
+                                        <code>
+            <b>id</b> <small>string</small> <small>required</small>
+          </code>
+                                        <p>
+                                            The identifier of the node to retrieve.
+                                        </p>
+                                    </li>
+                                </ul>
+
+                            </div>
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+                            <div class="
+            text-sm
+            flex flex-col gap-l
+            sticky top-l
+
+            [&amp;_section]:border
+            [&amp;_section]:border-solid
+            [&amp;_section]:border-default
+            [&amp;_section]:overflow-hidden
+            [&amp;_section]:rounded-m
+            [&amp;_section_h2]:px-l
+            [&amp;_section_h2]:py-m
+            [&amp;_section_h2]:bg-secondary
+            [&amp;_section_h2]:text-xs
+            [&amp;_section_div]:p-l
+            [&amp;_section_div]:bg-inverse
+            [&amp;_section_div]:font-mono
+            [&amp;_section_div]:text-inverse
+            [&amp;_section_div]:overflow-x-auto
+            [&amp;_section_td]:py-xs
+            [&amp;_section_td:first-child]:pr-m
+            [&amp;_section_td:first-child]:text-right
+            [&amp;_section_pre]:whitespace-pre
+
+            [&amp;_article]:border
+            [&amp;_article]:border-solid
+            [&amp;_article]:border-default
+            [&amp;_article]:overflow-hidden
+            [&amp;_article]:rounded-m
+            [&amp;_article_h2]:px-l
+            [&amp;_article_h2]:py-m
+            [&amp;_article_h2]:bg-tertiary
+            [&amp;_article_h2]:text-xs
+            [&amp;_article_h2]:uppercase
+            [&amp;_article_div]:p-l
+            [&amp;_article_div]:overflow-x-auto
+            [&amp;_article_div]:bg-secondary
+            [&amp;_article_div]:font-mono
+            [&amp;_article_td]:py-xs
+            [&amp;_article_td:first-child]:pr-m
+            [&amp;_article_td:first-child]:text-right
+            [&amp;_article_pre]:whitespace-pre
+          ">
+
+                                <section>
+                                    <h2>
+                                        <code>GET /api/v1/nodes/:id</code>
+                                        <button
+                                            class="copy-btn float-right px-2 py-1 text-xs border-default rounded hover:bg-ghost-hover transition-colors">Copy</button>
+                                    </h2>
+                                    <div>
+                                        <pre>curl -X GET https://workflowy.com/api/v1/nodes/:id \
+      -H "Authorization: Bearer &lt;YOUR_API_KEY&gt;" | jq
+          </pre>
+                                    </div>
+                                </section>
+
+                                <article>
+                                    <h2>
+                                        Response
+                                    </h2>
+                                    <div>
+                                        <pre>{
+      "node": {
+        "id": "6ed4b9ca-256c-bf2e-bd70-d8754237b505",
+        "name": "This is a test outline for API examples",
+        "note": null,
+        "priority": 200,
+        "data": {
+          "layoutMode": "bullets"
+        },
+        "createdAt": 1753120779,
+        "modifiedAt": 1753120850,
+        "completedAt": null
+      }
+    }
+          </pre>
+                                    </div>
+                                </article>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="nodes-list" class="py-4 lg:py-3xl px-0 lg:px-4xl border-b border-solid border-default">
+                    <div class="flex gap-4 lg:gap-2xl flex-col xl:flex-row">
+                        <div class="flex-1 min-w-0">
+                            <div class="
+            flex flex-col gap-2xl
+            sticky top-l
+
+            [&amp;_h1]:text-l
+            [&amp;_li]:py-l
+            [&amp;_li]:border-b
+            [&amp;_li:last-child]:border-none
+            [&amp;_li]:border-solid
+            [&amp;_li]:border-default
+
+            [&amp;_p]:text-s
+
+            [&amp;_code]:bg-secondary
+            [&amp;_code]:px-1
+            [&amp;_code]:py-0.5
+            [&amp;_code]:rounded
+            [&amp;_code]:font-mono
+            [&amp;_code]:text-xs
+
+            [&amp;_small]:text-xs
+          ">
+
+                                <h1>List nodes</h1>
+
+                                <p>
+                                    Returns a list of child nodes for a given parent. The nodes are returned unordered -
+                                    you need to sort them yourself based on the <code>priority</code> field.
+                                </p>
+
+                                <h3>
+                                    Parameters
+                                </h3>
+                                <ul>
+                                    <li>
+                                        <code>
+            <b>parent_id</b> <small>string</small>
+          </code>
+                                        <p>
+                                            The parent node identifier. Can be either a node UUID (e.g.,
+                                            <code>"6ed4b9ca-256c-bf2e-bd70-d8754237b505"</code>), a target key (e.g.,
+                                            <code>"home"</code>, <code>"inbox"</code>), or <code>"None"</code> to list
+                                            top-level nodes. See <a href="#targets-list">List targets</a> to get your
+                                            available target keys.
+                                        </p>
+                                    </li>
+                                </ul>
+
+                            </div>
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+                            <div class="
+            text-sm
+            flex flex-col gap-l
+            sticky top-l
+
+            [&amp;_section]:border
+            [&amp;_section]:border-solid
+            [&amp;_section]:border-default
+            [&amp;_section]:overflow-hidden
+            [&amp;_section]:rounded-m
+            [&amp;_section_h2]:px-l
+            [&amp;_section_h2]:py-m
+            [&amp;_section_h2]:bg-secondary
+            [&amp;_section_h2]:text-xs
+            [&amp;_section_div]:p-l
+            [&amp;_section_div]:bg-inverse
+            [&amp;_section_div]:font-mono
+            [&amp;_section_div]:text-inverse
+            [&amp;_section_div]:overflow-x-auto
+            [&amp;_section_td]:py-xs
+            [&amp;_section_td:first-child]:pr-m
+            [&amp;_section_td:first-child]:text-right
+            [&amp;_section_pre]:whitespace-pre
+
+            [&amp;_article]:border
+            [&amp;_article]:border-solid
+            [&amp;_article]:border-default
+            [&amp;_article]:overflow-hidden
+            [&amp;_article]:rounded-m
+            [&amp;_article_h2]:px-l
+            [&amp;_article_h2]:py-m
+            [&amp;_article_h2]:bg-tertiary
+            [&amp;_article_h2]:text-xs
+            [&amp;_article_h2]:uppercase
+            [&amp;_article_div]:p-l
+            [&amp;_article_div]:overflow-x-auto
+            [&amp;_article_div]:bg-secondary
+            [&amp;_article_div]:font-mono
+            [&amp;_article_td]:py-xs
+            [&amp;_article_td:first-child]:pr-m
+            [&amp;_article_td:first-child]:text-right
+            [&amp;_article_pre]:whitespace-pre
+          ">
+
+                                <section>
+                                    <h2>
+                                        <code>GET /api/v1/nodes</code>
+                                        <button
+                                            class="copy-btn float-right px-2 py-1 text-xs border-default rounded hover:bg-ghost-hover transition-colors">Copy</button>
+                                    </h2>
+                                    <div>
+                                        <pre>curl -G https://workflowy.com/api/v1/nodes \
+      -H "Authorization: Bearer &lt;YOUR_API_KEY&gt;" \
+      -d "parent_id=inbox" | jq
+          </pre>
+                                    </div>
+                                </section>
+
+                                <article>
+                                    <h2>
+                                        Response
+                                    </h2>
+                                    <div>
+                                        <pre>{
+      "nodes": [
+        {
+          "id": "ee1ac4c4-775e-1983-ae98-a8eeb92b1aca",
+          "name": "Bullet A",
+          "note": null,
+          "priority": 100,
+          "data": {
+            "layoutMode": "bullets"
+          },
+          "createdAt": 1753120787,
+          "modifiedAt": 1753120815,
+          "completedAt": null
+        }
+      ]
+    }
+          </pre>
+                                    </div>
+                                </article>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="nodes-delete" class="py-4 lg:py-3xl px-0 lg:px-4xl border-b border-solid border-default">
+                    <div class="flex gap-4 lg:gap-2xl flex-col xl:flex-row">
+                        <div class="flex-1 min-w-0">
+                            <div class="
+            flex flex-col gap-2xl
+            sticky top-l
+
+            [&amp;_h1]:text-l
+            [&amp;_li]:py-l
+            [&amp;_li]:border-b
+            [&amp;_li:last-child]:border-none
+            [&amp;_li]:border-solid
+            [&amp;_li]:border-default
+
+            [&amp;_p]:text-s
+
+            [&amp;_code]:bg-secondary
+            [&amp;_code]:px-1
+            [&amp;_code]:py-0.5
+            [&amp;_code]:rounded
+            [&amp;_code]:font-mono
+            [&amp;_code]:text-xs
+
+            [&amp;_small]:text-xs
+          ">
+
+                                <h1>Delete a node</h1>
+
+                                <p>
+                                    Permanently deletes a node. This cannot be undone.
+                                </p>
+
+                                <h3>
+                                    Parameters
+                                </h3>
+                                <ul>
+                                    <li>
+                                        <code>
+            <b>id</b> <small>string</small> <small>required</small>
+          </code>
+                                        <p>
+                                            The identifier of the node to delete.
+                                        </p>
+                                    </li>
+                                </ul>
+
+                            </div>
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+                            <div class="
+            text-sm
+            flex flex-col gap-l
+            sticky top-l
+
+            [&amp;_section]:border
+            [&amp;_section]:border-solid
+            [&amp;_section]:border-default
+            [&amp;_section]:overflow-hidden
+            [&amp;_section]:rounded-m
+            [&amp;_section_h2]:px-l
+            [&amp;_section_h2]:py-m
+            [&amp;_section_h2]:bg-secondary
+            [&amp;_section_h2]:text-xs
+            [&amp;_section_div]:p-l
+            [&amp;_section_div]:bg-inverse
+            [&amp;_section_div]:font-mono
+            [&amp;_section_div]:text-inverse
+            [&amp;_section_div]:overflow-x-auto
+            [&amp;_section_td]:py-xs
+            [&amp;_section_td:first-child]:pr-m
+            [&amp;_section_td:first-child]:text-right
+            [&amp;_section_pre]:whitespace-pre
+
+            [&amp;_article]:border
+            [&amp;_article]:border-solid
+            [&amp;_article]:border-default
+            [&amp;_article]:overflow-hidden
+            [&amp;_article]:rounded-m
+            [&amp;_article_h2]:px-l
+            [&amp;_article_h2]:py-m
+            [&amp;_article_h2]:bg-tertiary
+            [&amp;_article_h2]:text-xs
+            [&amp;_article_h2]:uppercase
+            [&amp;_article_div]:p-l
+            [&amp;_article_div]:overflow-x-auto
+            [&amp;_article_div]:bg-secondary
+            [&amp;_article_div]:font-mono
+            [&amp;_article_td]:py-xs
+            [&amp;_article_td:first-child]:pr-m
+            [&amp;_article_td:first-child]:text-right
+            [&amp;_article_pre]:whitespace-pre
+          ">
+
+                                <section>
+                                    <h2>
+                                        <code>DELETE /api/v1/nodes/:id</code>
+                                        <button
+                                            class="copy-btn float-right px-2 py-1 text-xs border-default rounded hover:bg-ghost-hover transition-colors">Copy</button>
+                                    </h2>
+                                    <div>
+                                        <pre>curl -X DELETE https://workflowy.com/api/v1/nodes/:id \
+      -H "Authorization: Bearer &lt;YOUR_API_KEY&gt;" | jq
+          </pre>
+                                    </div>
+                                </section>
+
+                                <article>
+                                    <h2>
+                                        Response
+                                    </h2>
+                                    <div>
+                                        <pre>{
+      "status": "ok"
+    }
+          </pre>
+                                    </div>
+                                </article>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="nodes-move" class="py-4 lg:py-3xl px-0 lg:px-4xl border-b border-solid border-default">
+                    <div class="flex gap-4 lg:gap-2xl flex-col xl:flex-row">
+                        <div class="flex-1 min-w-0">
+                            <div class="
+            flex flex-col gap-2xl
+            sticky top-l
+
+            [&amp;_h1]:text-l
+            [&amp;_li]:py-l
+            [&amp;_li]:border-b
+            [&amp;_li:last-child]:border-none
+            [&amp;_li]:border-solid
+            [&amp;_li]:border-default
+
+            [&amp;_p]:text-s
+
+            [&amp;_code]:bg-secondary
+            [&amp;_code]:px-1
+            [&amp;_code]:py-0.5
+            [&amp;_code]:rounded
+            [&amp;_code]:font-mono
+            [&amp;_code]:text-xs
+
+            [&amp;_small]:text-xs
+          ">
+
+                                <h1>Move a node</h1>
+
+                                <h3>
+                                    Parameters
+                                </h3>
+                                <ul>
+                                    <li>
+                                        <code>
+            <b>parent_id</b> <small>string</small>
+          </code>
+                                        <p>
+                                            The new parent node identifier. Can be either a node UUID (e.g.,
+                                            <code>"6ed4b9ca-256c-bf2e-bd70-d8754237b505"</code>), a target key (e.g.,
+                                            <code>"home"</code>, <code>"inbox"</code>), or <code>"None"</code> to move
+                                            to top-level. See <a href="#targets-list">List targets</a> to get your
+                                            available target keys.
+                                        </p>
+                                    </li>
+                                    <li>
+                                        <code>
+            <b>position</b> <small>string</small>
+          </code>
+                                        <p>
+                                            Where to place the node. Options: <code>"top"</code> (default) or
+                                            <code>"bottom"</code>.
+                                        </p>
+                                    </li>
+                                </ul>
+
+                            </div>
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+                            <div class="
+            text-sm
+            flex flex-col gap-l
+            sticky top-l
+
+            [&amp;_section]:border
+            [&amp;_section]:border-solid
+            [&amp;_section]:border-default
+            [&amp;_section]:overflow-hidden
+            [&amp;_section]:rounded-m
+            [&amp;_section_h2]:px-l
+            [&amp;_section_h2]:py-m
+            [&amp;_section_h2]:bg-secondary
+            [&amp;_section_h2]:text-xs
+            [&amp;_section_div]:p-l
+            [&amp;_section_div]:bg-inverse
+            [&amp;_section_div]:font-mono
+            [&amp;_section_div]:text-inverse
+            [&amp;_section_div]:overflow-x-auto
+            [&amp;_section_td]:py-xs
+            [&amp;_section_td:first-child]:pr-m
+            [&amp;_section_td:first-child]:text-right
+            [&amp;_section_pre]:whitespace-pre
+
+            [&amp;_article]:border
+            [&amp;_article]:border-solid
+            [&amp;_article]:border-default
+            [&amp;_article]:overflow-hidden
+            [&amp;_article]:rounded-m
+            [&amp;_article_h2]:px-l
+            [&amp;_article_h2]:py-m
+            [&amp;_article_h2]:bg-tertiary
+            [&amp;_article_h2]:text-xs
+            [&amp;_article_h2]:uppercase
+            [&amp;_article_div]:p-l
+            [&amp;_article_div]:overflow-x-auto
+            [&amp;_article_div]:bg-secondary
+            [&amp;_article_div]:font-mono
+            [&amp;_article_td]:py-xs
+            [&amp;_article_td:first-child]:pr-m
+            [&amp;_article_td:first-child]:text-right
+            [&amp;_article_pre]:whitespace-pre
+          ">
+
+                                <section>
+                                    <h2>
+                                        <code>POST /api/v1/nodes/:id/move</code>
+                                        <button
+                                            class="copy-btn float-right px-2 py-1 text-xs border-default rounded hover:bg-ghost-hover transition-colors">Copy</button>
+                                    </h2>
+                                    <div>
+                                        <pre>curl -X POST https://workflowy.com/api/v1/nodes/&lt;NODE_ID&gt;/move \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer &lt;YOUR_API_KEY&gt;" \
+      -d '{
+        "parent_id": "inbox",
+        "position": "top"
+      }' | jq
+          </pre>
+                                    </div>
+                                </section>
+
+                                <article>
+                                    <h2>
+                                        Response
+                                    </h2>
+                                    <div>
+                                        <pre>{
+      "status": "ok"
+    }
+          </pre>
+                                    </div>
+                                </article>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="nodes-complete" class="py-4 lg:py-3xl px-0 lg:px-4xl border-b border-solid border-default">
+                    <div class="flex gap-4 lg:gap-2xl flex-col xl:flex-row">
+                        <div class="flex-1 min-w-0">
+                            <div class="
+            flex flex-col gap-2xl
+            sticky top-l
+
+            [&amp;_h1]:text-l
+            [&amp;_li]:py-l
+            [&amp;_li]:border-b
+            [&amp;_li:last-child]:border-none
+            [&amp;_li]:border-solid
+            [&amp;_li]:border-default
+
+            [&amp;_p]:text-s
+
+            [&amp;_code]:bg-secondary
+            [&amp;_code]:px-1
+            [&amp;_code]:py-0.5
+            [&amp;_code]:rounded
+            [&amp;_code]:font-mono
+            [&amp;_code]:text-xs
+
+            [&amp;_small]:text-xs
+          ">
+
+                                <h1>Complete a node</h1>
+
+                                <p>
+                                    Marks a node as completed. This sets the completion timestamp and updates the node's
+                                    status.
+                                </p>
+
+                                <h3>
+                                    Parameters
+                                </h3>
+                                <ul>
+                                    <li>
+                                        <code>
+            <b>id</b> <small>string</small> <small>required</small>
+          </code>
+                                        <p>
+                                            The identifier of the node to complete.
+                                        </p>
+                                    </li>
+                                </ul>
+
+                            </div>
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+                            <div class="
+            text-sm
+            flex flex-col gap-l
+            sticky top-l
+
+            [&amp;_section]:border
+            [&amp;_section]:border-solid
+            [&amp;_section]:border-default
+            [&amp;_section]:overflow-hidden
+            [&amp;_section]:rounded-m
+            [&amp;_section_h2]:px-l
+            [&amp;_section_h2]:py-m
+            [&amp;_section_h2]:bg-secondary
+            [&amp;_section_h2]:text-xs
+            [&amp;_section_div]:p-l
+            [&amp;_section_div]:bg-inverse
+            [&amp;_section_div]:font-mono
+            [&amp;_section_div]:text-inverse
+            [&amp;_section_div]:overflow-x-auto
+            [&amp;_section_td]:py-xs
+            [&amp;_section_td:first-child]:pr-m
+            [&amp;_section_td:first-child]:text-right
+            [&amp;_section_pre]:whitespace-pre
+
+            [&amp;_article]:border
+            [&amp;_article]:border-solid
+            [&amp;_article]:border-default
+            [&amp;_article]:overflow-hidden
+            [&amp;_article]:rounded-m
+            [&amp;_article_h2]:px-l
+            [&amp;_article_h2]:py-m
+            [&amp;_article_h2]:bg-tertiary
+            [&amp;_article_h2]:text-xs
+            [&amp;_article_h2]:uppercase
+            [&amp;_article_div]:p-l
+            [&amp;_article_div]:overflow-x-auto
+            [&amp;_article_div]:bg-secondary
+            [&amp;_article_div]:font-mono
+            [&amp;_article_td]:py-xs
+            [&amp;_article_td:first-child]:pr-m
+            [&amp;_article_td:first-child]:text-right
+            [&amp;_article_pre]:whitespace-pre
+          ">
+
+                                <section>
+                                    <h2>
+                                        <code>POST /api/v1/nodes/:id/complete</code>
+                                        <button
+                                            class="copy-btn float-right px-2 py-1 text-xs border-default rounded hover:bg-ghost-hover transition-colors">Copy</button>
+                                    </h2>
+                                    <div>
+                                        <pre>curl -X POST https://workflowy.com/api/v1/nodes/:id/complete \
+      -H "Authorization: Bearer &lt;YOUR_API_KEY&gt;" | jq
+          </pre>
+                                    </div>
+                                </section>
+
+                                <article>
+                                    <h2>
+                                        Response
+                                    </h2>
+                                    <div>
+                                        <pre>{
+      "status": "ok"
+    }
+          </pre>
+                                    </div>
+                                </article>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="nodes-uncomplete" class="py-4 lg:py-3xl px-0 lg:px-4xl border-b border-solid border-default">
+                    <div class="flex gap-4 lg:gap-2xl flex-col xl:flex-row">
+                        <div class="flex-1 min-w-0">
+                            <div class="
+            flex flex-col gap-2xl
+            sticky top-l
+
+            [&amp;_h1]:text-l
+            [&amp;_li]:py-l
+            [&amp;_li]:border-b
+            [&amp;_li:last-child]:border-none
+            [&amp;_li]:border-solid
+            [&amp;_li]:border-default
+
+            [&amp;_p]:text-s
+
+            [&amp;_code]:bg-secondary
+            [&amp;_code]:px-1
+            [&amp;_code]:py-0.5
+            [&amp;_code]:rounded
+            [&amp;_code]:font-mono
+            [&amp;_code]:text-xs
+
+            [&amp;_small]:text-xs
+          ">
+
+                                <h1>Uncomplete a node</h1>
+
+                                <p>
+                                    Marks a node as not completed. This removes the completion timestamp and updates the
+                                    node's status.
+                                </p>
+
+                                <h3>
+                                    Parameters
+                                </h3>
+                                <ul>
+                                    <li>
+                                        <code>
+            <b>id</b> <small>string</small> <small>required</small>
+          </code>
+                                        <p>
+                                            The identifier of the node to uncomplete.
+                                        </p>
+                                    </li>
+                                </ul>
+
+                            </div>
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+                            <div class="
+            text-sm
+            flex flex-col gap-l
+            sticky top-l
+
+            [&amp;_section]:border
+            [&amp;_section]:border-solid
+            [&amp;_section]:border-default
+            [&amp;_section]:overflow-hidden
+            [&amp;_section]:rounded-m
+            [&amp;_section_h2]:px-l
+            [&amp;_section_h2]:py-m
+            [&amp;_section_h2]:bg-secondary
+            [&amp;_section_h2]:text-xs
+            [&amp;_section_div]:p-l
+            [&amp;_section_div]:bg-inverse
+            [&amp;_section_div]:font-mono
+            [&amp;_section_div]:text-inverse
+            [&amp;_section_div]:overflow-x-auto
+            [&amp;_section_td]:py-xs
+            [&amp;_section_td:first-child]:pr-m
+            [&amp;_section_td:first-child]:text-right
+            [&amp;_section_pre]:whitespace-pre
+
+            [&amp;_article]:border
+            [&amp;_article]:border-solid
+            [&amp;_article]:border-default
+            [&amp;_article]:overflow-hidden
+            [&amp;_article]:rounded-m
+            [&amp;_article_h2]:px-l
+            [&amp;_article_h2]:py-m
+            [&amp;_article_h2]:bg-tertiary
+            [&amp;_article_h2]:text-xs
+            [&amp;_article_h2]:uppercase
+            [&amp;_article_div]:p-l
+            [&amp;_article_div]:overflow-x-auto
+            [&amp;_article_div]:bg-secondary
+            [&amp;_article_div]:font-mono
+            [&amp;_article_td]:py-xs
+            [&amp;_article_td:first-child]:pr-m
+            [&amp;_article_td:first-child]:text-right
+            [&amp;_article_pre]:whitespace-pre
+          ">
+
+                                <section>
+                                    <h2>
+                                        <code>POST /api/v1/nodes/:id/uncomplete</code>
+                                        <button
+                                            class="copy-btn float-right px-2 py-1 text-xs border-default rounded hover:bg-ghost-hover transition-colors">Copy</button>
+                                    </h2>
+                                    <div>
+                                        <pre>curl -X POST https://workflowy.com/api/v1/nodes/:id/uncomplete \
+      -H "Authorization: Bearer &lt;YOUR_API_KEY&gt;" | jq
+          </pre>
+                                    </div>
+                                </section>
+
+                                <article>
+                                    <h2>
+                                        Response
+                                    </h2>
+                                    <div>
+                                        <pre>{
+      "status": "ok"
+    }
+          </pre>
+                                    </div>
+                                </article>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="nodes-export" class="py-4 lg:py-3xl px-0 lg:px-4xl border-b border-solid border-default">
+                    <div class="flex gap-4 lg:gap-2xl flex-col xl:flex-row">
+                        <div class="flex-1 min-w-0">
+                            <div class="
+            flex flex-col gap-2xl
+            sticky top-l
+
+            [&amp;_h1]:text-l
+            [&amp;_li]:py-l
+            [&amp;_li]:border-b
+            [&amp;_li:last-child]:border-none
+            [&amp;_li]:border-solid
+            [&amp;_li]:border-default
+
+            [&amp;_p]:text-s
+
+            [&amp;_code]:bg-secondary
+            [&amp;_code]:px-1
+            [&amp;_code]:py-0.5
+            [&amp;_code]:rounded
+            [&amp;_code]:font-mono
+            [&amp;_code]:text-xs
+
+            [&amp;_small]:text-xs
+          ">
+
+                                <h1>Export all nodes</h1>
+
+                                <p>
+                                    Returns all user's nodes as a flat list. Each node includes its
+                                    <code>parent_id</code> field to reconstruct the hierarchy. The nodes are returned
+                                    unordered - you need to build the tree structure yourself based on the
+                                    <code>parent_id</code> and <code>priority</code> fields.
+                                </p>
+
+                                <p>
+                                    <strong>Note:</strong> This endpoint has a rate limit of 1 request per minute due to
+                                    the potentially large response size.
+                                </p>
+
+                            </div>
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+                            <div class="
+            text-sm
+            flex flex-col gap-l
+            sticky top-l
+
+            [&amp;_section]:border
+            [&amp;_section]:border-solid
+            [&amp;_section]:border-default
+            [&amp;_section]:overflow-hidden
+            [&amp;_section]:rounded-m
+            [&amp;_section_h2]:px-l
+            [&amp;_section_h2]:py-m
+            [&amp;_section_h2]:bg-secondary
+            [&amp;_section_h2]:text-xs
+            [&amp;_section_div]:p-l
+            [&amp;_section_div]:bg-inverse
+            [&amp;_section_div]:font-mono
+            [&amp;_section_div]:text-inverse
+            [&amp;_section_div]:overflow-x-auto
+            [&amp;_section_td]:py-xs
+            [&amp;_section_td:first-child]:pr-m
+            [&amp;_section_td:first-child]:text-right
+            [&amp;_section_pre]:whitespace-pre
+
+            [&amp;_article]:border
+            [&amp;_article]:border-solid
+            [&amp;_article]:border-default
+            [&amp;_article]:overflow-hidden
+            [&amp;_article]:rounded-m
+            [&amp;_article_h2]:px-l
+            [&amp;_article_h2]:py-m
+            [&amp;_article_h2]:bg-tertiary
+            [&amp;_article_h2]:text-xs
+            [&amp;_article_h2]:uppercase
+            [&amp;_article_div]:p-l
+            [&amp;_article_div]:overflow-x-auto
+            [&amp;_article_div]:bg-secondary
+            [&amp;_article_div]:font-mono
+            [&amp;_article_td]:py-xs
+            [&amp;_article_td:first-child]:pr-m
+            [&amp;_article_td:first-child]:text-right
+            [&amp;_article_pre]:whitespace-pre
+          ">
+
+                                <section>
+                                    <h2>
+                                        <code>GET /api/v1/nodes-export</code>
+                                        <button
+                                            class="copy-btn float-right px-2 py-1 text-xs border-default rounded hover:bg-ghost-hover transition-colors">Copy</button>
+                                    </h2>
+                                    <div>
+                                        <pre>curl https://workflowy.com/api/v1/nodes-export \
+      -H "Authorization: Bearer &lt;YOUR_API_KEY&gt;" | jq
+          </pre>
+                                    </div>
+                                </section>
+
+                                <article>
+                                    <h2>
+                                        Response
+                                    </h2>
+                                    <div>
+                                        <pre>{
+      "nodes": [
+        {
+          "id": "ee1ac4c4-775e-1983-ae98-a8eeb92b1aca",
+          "name": "Top Level Item",
+          "note": "This is a note",
+          "parent_id": null,
+          "priority": 100,
+          "completed": false,
+          "data": {
+            "layoutMode": "bullets"
+          },
+          "createdAt": 1753120787,
+          "modifiedAt": 1753120815,
+          "completedAt": null
+        },
+        {
+          "id": "ff2bd5d5-886f-2094-bf09-b9ffa93c2bdb",
+          "name": "Child Item",
+          "note": null,
+          "parent_id": "ee1ac4c4-775e-1983-ae98-a8eeb92b1aca",
+          "priority": 200,
+          "completed": false,
+          "data": {
+            "layoutMode": "bullets"
+          },
+          "createdAt": 1753120820,
+          "modifiedAt": 1753120830,
+          "completedAt": null
+        }
+      ]
+    }
+          </pre>
+                                    </div>
+                                </article>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="targets" class="py-4 lg:py-3xl px-0 lg:px-4xl border-b border-solid border-default">
+                    <div class="flex gap-4 lg:gap-2xl flex-col xl:flex-row">
+                        <div class="flex-1 min-w-0">
+                            <div class="
+            flex flex-col gap-2xl
+            sticky top-l
+
+            [&amp;_h1]:text-l
+            [&amp;_li]:py-l
+            [&amp;_li]:border-b
+            [&amp;_li:last-child]:border-none
+            [&amp;_li]:border-solid
+            [&amp;_li]:border-default
+
+            [&amp;_p]:text-s
+
+            [&amp;_code]:bg-secondary
+            [&amp;_code]:px-1
+            [&amp;_code]:py-0.5
+            [&amp;_code]:rounded
+            [&amp;_code]:font-mono
+            [&amp;_code]:text-xs
+
+            [&amp;_small]:text-xs
+          ">
+
+                                <h1>Targets</h1>
+
+                                <p>
+                                    Targets provide quick access to specific nodes in your outline. They include both
+                                    system targets (like "inbox") and custom shortcuts you create (like "home").
+                                </p>
+
+                                <p>
+                                    Learn more about shortcuts in the <a href="https://workflowy.com/learn/shortcuts/"
+                                        target="_blank" rel="noopener noreferrer">shortcuts documentation</a>.
+                                </p>
+
+                            </div>
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+                            <div class="
+            text-sm
+            flex flex-col gap-l
+            sticky top-l
+
+            [&amp;_section]:border
+            [&amp;_section]:border-solid
+            [&amp;_section]:border-default
+            [&amp;_section]:overflow-hidden
+            [&amp;_section]:rounded-m
+            [&amp;_section_h2]:px-l
+            [&amp;_section_h2]:py-m
+            [&amp;_section_h2]:bg-secondary
+            [&amp;_section_h2]:text-xs
+            [&amp;_section_div]:p-l
+            [&amp;_section_div]:bg-inverse
+            [&amp;_section_div]:font-mono
+            [&amp;_section_div]:text-inverse
+            [&amp;_section_div]:overflow-x-auto
+            [&amp;_section_td]:py-xs
+            [&amp;_section_td:first-child]:pr-m
+            [&amp;_section_td:first-child]:text-right
+            [&amp;_section_pre]:whitespace-pre
+
+            [&amp;_article]:border
+            [&amp;_article]:border-solid
+            [&amp;_article]:border-default
+            [&amp;_article]:overflow-hidden
+            [&amp;_article]:rounded-m
+            [&amp;_article_h2]:px-l
+            [&amp;_article_h2]:py-m
+            [&amp;_article_h2]:bg-tertiary
+            [&amp;_article_h2]:text-xs
+            [&amp;_article_h2]:uppercase
+            [&amp;_article_div]:p-l
+            [&amp;_article_div]:overflow-x-auto
+            [&amp;_article_div]:bg-secondary
+            [&amp;_article_div]:font-mono
+            [&amp;_article_td]:py-xs
+            [&amp;_article_td:first-child]:pr-m
+            [&amp;_article_td:first-child]:text-right
+            [&amp;_article_pre]:whitespace-pre
+          ">
+
+                                <article>
+                                    <h2>
+                                        ENDPOINTS
+                                    </h2>
+                                    <div>
+                                        <table>
+                                            <tbody>
+                                                <tr>
+                                                    <td>GET</td>
+                                                    <td>/api/v1/targets</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </article>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="targets-object" class="py-4 lg:py-3xl px-0 lg:px-4xl border-b border-solid border-default">
+                    <div class="flex gap-4 lg:gap-2xl flex-col xl:flex-row">
+                        <div class="flex-1 min-w-0">
+                            <div class="
+            flex flex-col gap-2xl
+            sticky top-l
+
+            [&amp;_h1]:text-l
+            [&amp;_li]:py-l
+            [&amp;_li]:border-b
+            [&amp;_li:last-child]:border-none
+            [&amp;_li]:border-solid
+            [&amp;_li]:border-default
+
+            [&amp;_p]:text-s
+
+            [&amp;_code]:bg-secondary
+            [&amp;_code]:px-1
+            [&amp;_code]:py-0.5
+            [&amp;_code]:rounded
+            [&amp;_code]:font-mono
+            [&amp;_code]:text-xs
+
+            [&amp;_small]:text-xs
+          ">
+
+                                <h1>The Target object</h1>
+
+                                <h3>
+                                    Attributes
+                                </h3>
+                                <ul>
+                                    <li>
+                                        <code>
+            <b>key</b> <small>string</small>
+          </code>
+                                        <p>
+                                            The unique identifier for this target (e.g., "home", "inbox", "today").
+                                        </p>
+                                    </li>
+                                    <li>
+                                        <code>
+            <b>type</b> <small>string</small>
+          </code>
+                                        <p>
+                                            The type of target:
+                                        </p>
+                                        <ul>
+                                            <li><code>"shortcut"</code> - User-defined shortcuts.</li>
+                                            <li><code>"system"</code> - System-managed locations like inbox. Always
+                                                returned, even if the target node hasn't been created yet.</li>
+                                        </ul>
+                                    </li>
+                                    <li>
+                                        <code>
+            <b>name</b> <small>string | null</small>
+          </code>
+                                        <p>
+                                            The name of the node that this target points to. Returns <code>null</code>
+                                            only for system targets when the target node hasn't been created yet.
+                                        </p>
+                                    </li>
+                                </ul>
+
+                            </div>
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+                            <div class="
+            text-sm
+            flex flex-col gap-l
+            sticky top-l
+
+            [&amp;_section]:border
+            [&amp;_section]:border-solid
+            [&amp;_section]:border-default
+            [&amp;_section]:overflow-hidden
+            [&amp;_section]:rounded-m
+            [&amp;_section_h2]:px-l
+            [&amp;_section_h2]:py-m
+            [&amp;_section_h2]:bg-secondary
+            [&amp;_section_h2]:text-xs
+            [&amp;_section_div]:p-l
+            [&amp;_section_div]:bg-inverse
+            [&amp;_section_div]:font-mono
+            [&amp;_section_div]:text-inverse
+            [&amp;_section_div]:overflow-x-auto
+            [&amp;_section_td]:py-xs
+            [&amp;_section_td:first-child]:pr-m
+            [&amp;_section_td:first-child]:text-right
+            [&amp;_section_pre]:whitespace-pre
+
+            [&amp;_article]:border
+            [&amp;_article]:border-solid
+            [&amp;_article]:border-default
+            [&amp;_article]:overflow-hidden
+            [&amp;_article]:rounded-m
+            [&amp;_article_h2]:px-l
+            [&amp;_article_h2]:py-m
+            [&amp;_article_h2]:bg-tertiary
+            [&amp;_article_h2]:text-xs
+            [&amp;_article_h2]:uppercase
+            [&amp;_article_div]:p-l
+            [&amp;_article_div]:overflow-x-auto
+            [&amp;_article_div]:bg-secondary
+            [&amp;_article_div]:font-mono
+            [&amp;_article_td]:py-xs
+            [&amp;_article_td:first-child]:pr-m
+            [&amp;_article_td:first-child]:text-right
+            [&amp;_article_pre]:whitespace-pre
+          ">
+
+                                <article>
+                                    <h2>
+                                        User-defined shortcut
+                                    </h2>
+                                    <div>
+                                        <pre>{
+      "key": "home",
+      "type": "shortcut",
+      "name": "My Home Page"
+    }
+          </pre>
+                                    </div>
+                                </article>
+
+                                <article>
+                                    <h2>
+                                        System target (before node created)
+                                    </h2>
+                                    <div>
+                                        <pre>{
+      "key": "inbox",
+      "type": "system",
+      "name": null
+    }
+          </pre>
+                                    </div>
+                                </article>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="targets-list" class="py-4 lg:py-3xl px-0 lg:px-4xl border-b border-solid border-default">
+                    <div class="flex gap-4 lg:gap-2xl flex-col xl:flex-row">
+                        <div class="flex-1 min-w-0">
+                            <div class="
+            flex flex-col gap-2xl
+            sticky top-l
+
+            [&amp;_h1]:text-l
+            [&amp;_li]:py-l
+            [&amp;_li]:border-b
+            [&amp;_li:last-child]:border-none
+            [&amp;_li]:border-solid
+            [&amp;_li]:border-default
+
+            [&amp;_p]:text-s
+
+            [&amp;_code]:bg-secondary
+            [&amp;_code]:px-1
+            [&amp;_code]:py-0.5
+            [&amp;_code]:rounded
+            [&amp;_code]:font-mono
+            [&amp;_code]:text-xs
+
+            [&amp;_small]:text-xs
+          ">
+
+                                <h1>List targets</h1>
+
+                                <p>
+                                    Returns all available targets, including user-defined shortcuts (like "home") and
+                                    system targets (like "inbox").
+                                </p>
+
+                                <h3>
+                                    Parameters
+                                </h3>
+                                <p>
+                                    No parameters required.
+                                </p>
+
+                            </div>
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+                            <div class="
+            text-sm
+            flex flex-col gap-l
+            sticky top-l
+
+            [&amp;_section]:border
+            [&amp;_section]:border-solid
+            [&amp;_section]:border-default
+            [&amp;_section]:overflow-hidden
+            [&amp;_section]:rounded-m
+            [&amp;_section_h2]:px-l
+            [&amp;_section_h2]:py-m
+            [&amp;_section_h2]:bg-secondary
+            [&amp;_section_h2]:text-xs
+            [&amp;_section_div]:p-l
+            [&amp;_section_div]:bg-inverse
+            [&amp;_section_div]:font-mono
+            [&amp;_section_div]:text-inverse
+            [&amp;_section_div]:overflow-x-auto
+            [&amp;_section_td]:py-xs
+            [&amp;_section_td:first-child]:pr-m
+            [&amp;_section_td:first-child]:text-right
+            [&amp;_section_pre]:whitespace-pre
+
+            [&amp;_article]:border
+            [&amp;_article]:border-solid
+            [&amp;_article]:border-default
+            [&amp;_article]:overflow-hidden
+            [&amp;_article]:rounded-m
+            [&amp;_article_h2]:px-l
+            [&amp;_article_h2]:py-m
+            [&amp;_article_h2]:bg-tertiary
+            [&amp;_article_h2]:text-xs
+            [&amp;_article_h2]:uppercase
+            [&amp;_article_div]:p-l
+            [&amp;_article_div]:overflow-x-auto
+            [&amp;_article_div]:bg-secondary
+            [&amp;_article_div]:font-mono
+            [&amp;_article_td]:py-xs
+            [&amp;_article_td:first-child]:pr-m
+            [&amp;_article_td:first-child]:text-right
+            [&amp;_article_pre]:whitespace-pre
+          ">
+
+                                <section>
+                                    <h2>
+                                        <code>GET /api/v1/targets</code>
+                                        <button
+                                            class="copy-btn ml-3 px-2 py-1 text-xs border-default rounded hover:bg-ghost-hover transition-colors">Copy</button>
+                                    </h2>
+                                    <div>
+                                        <pre>curl https://workflowy.com/api/v1/targets \
+      -H "Authorization: Bearer &lt;YOUR_API_KEY&gt;" | jq
+          </pre>
+                                    </div>
+                                </section>
+
+                                <article>
+                                    <h2>
+                                        Response
+                                    </h2>
+                                    <div>
+                                        <pre>{
+      "targets": [
+        {
+          "key": "home",
+          "type": "shortcut",
+          "name": "My Home Page"
+        },
+        {
+          "key": "inbox",
+          "type": "system",
+          "name": "Inbox"
+        }
+      ]
+    }
+          </pre>
+                                    </div>
+                                </article>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
