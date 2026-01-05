@@ -21,10 +21,36 @@ It should use:
 - Any code outside of `./env.ts` should NOT interact with `./.env` or `process.env` unless for the following exceptions:
     - NO EXCEPTIONS CAPTURED YET. If you come across something that should be an exception, ask the user first.
 
+## Error handling
+
+- Fail fast
+- Keep it simple stupid
 
 ## Authentication
 
 It should authenticate using the WORKFLOWY_API_KEY in `./env.ts` and Bearer auth
+
+## Output
+
+- For all commands, there should be two options:
+    - output raw json
+    - output specialized text format
+
+- The default output should be the specialized text format.
+- We should be able to get the full json by adding the `--raw-json` flag
+
+**Outputting specialized text format**
+
+Since we're building this tool mainly for AI consumption, we need to do a few things to make it more context efficient:
+- We should automatically filter completed todos
+- We should format the nodes to include only the most useful information
+    - id
+    - name
+    - note
+    - parent_id
+    - created_at
+    - modified_at
+- This data should be outputted in a token-efficient manner
 
 ## Commands
 
