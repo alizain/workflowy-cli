@@ -38,66 +38,63 @@ It should authenticate using the WORKFLOWY_API_KEY in `./env.ts` and Bearer auth
 
 https://beta.workflowy.com/api-reference/#nodes-list
 
-Should work as described in the API reference, and accept all of the required and optional parameters that the API does
+Should work as described in the API reference, and accept all of the required and optional parameters that the API does.
+
+Notes:
+- `parent_id` is optional. Omitting it is the common use case and returns top-level nodes.
+- The CLI should also accept `parent_id` values of `null` or `None` (case-insensitive) to explicitly target top-level nodes.
+- The output formats and traversal flags described below apply to this command.
 
 ### `wk retrieve`
 
 https://beta.workflowy.com/api-reference/#nodes-retrieve
 
-Should work as described in the API reference, and accept all of the required and optional parameters that the API does
+Should work as described in the API reference, and accept all of the required and optional parameters that the API does.
+
+Notes:
+- The output formats and traversal flags described below apply to this command as well.
 
 ### Output
 
 Since we're building this tool mainly for AI consumption, we need to do a few things to make it more context efficient.
 
 For all Web API-based commands, there should be two options:
-    - output raw json `--output=raw-json`
+    - output raw json `--output=json`
     - output csv format `--output=csv`
-    - output tree format `--output=tree`
 
 The default output should `--output=csv`.
 
-**Output: `raw-json`**
+**Output: `json`**
 
-No changes or filtering of any kind, just output the response as-is
+No changes or filtering of any kind, just output the response as-is from the API.
 
 **Output: `csv`**
 
-- We should sort by created_at desc (newest first)
-- We should automatically filter completed todos
-- We should rely on `csv` and `csv-stringify` to quote values for us
-- We should include headers
-- We should only include the following fields
+This is the canonical, tree-aware CSV output that all commands share.
+
+- We should sort by priority asc (lowest first) within each sibling group.
+- We should automatically filter completed todos at every depth.
+- We should rely on `csv` and `csv-stringify` to quote values for us.
+- We should include headers.
+- We should include the following fields (in order):
+    - group_index (1-based integer, increments per root group in the output)
+    - row_type ("parent" for depth 0 rows, "child" for depth >= 1)
+    - depth (0 for root rows, increasing as we traverse children)
     - id
     - name
     - note
     - parent_id
     - created_at
     - modified_at
-- If there are no rows, it should print the headers and then print: `(0) rows`
+- If there are no rows, it should print the headers and then print: `(0) rows`.
 
-**Output: `tree`**
+The default behaviour of the `https://beta.workflowy.com/api-reference/#nodes-list` endpoint when passing in no `parent_id` is to only return top-level nodes. When CSV output is asked to traverse children (via `--max-depth`), it will recursively call the API, which can hit rate-limits.
 
-The `tree` output is very similar to how workflowy actually renders in the app. As the name implies, we're going nest children within parents to show hierarchy
-
-- We should sort by created_at desc (newest first)
-- We should automatically filter completed todos
-- We should only include the following fields
-    - id
-    - name
-    - note
-    - created_at
-    - modified_at
-- Within a line, the node should have comma-separated values (naturally, without headers)
-- We should rely on `csv` and `csv-stringifier` to quote values for us
-
-The default behaviour of the `https://beta.workflowy.com/api-reference/#nodes-list` endpoint when passing in no `parent_id` is to only return top-level nodes. Because the `tree` function will go through all nodes recursively, it's likely that it will hit rate-limits.
-
-So, the default behaviour of the `tree` output format should be is that when it hits a rate-limit, it catches the error, prints whatever it has compiled (so that it doesn't loose work), exits with a warning, and a non-zero exit code.
+So, the default behaviour for CSV traversal is that when it hits a rate-limit, it catches the error, prints whatever it has compiled (so that it doesn't lose work), exits with a warning, and a non-zero exit code.
 
 We should be to tune this with two additional flags:
 - `--pause-on-rate-limit` - with this flag, the CLI will wait for however long the API told it to wait and then continue working from there. it should print a warning on the console to say that it has been rate-limited and is waiting for X seconds.
-- `--max-depth` - pretty self-explanatory, defaults to 2, where the root is depth=0
+- `--max-depth` - maximum depth to traverse for CSV output, defaults to 0, where the root is depth=0.
 
 ## Utiliy Commands
 
@@ -105,28 +102,15 @@ These are one-off commands with their own specific use-case and their own output
 
 ### `wk home`
 
-The way I organize my workflowy is that at the top-level, I have parent sections that are unnamed, and then sub-sections that are the actual lists. So if someone runs `wk list`, they get a list of 8 nodes where each node has the name `---`.
+The way I organize my workflowy is that at the top-level, I have parent sections that are unnamed, and then sub-sections that are the actual lists. So if someone runs `wk list` without any `--parent-id`, they get a list of 8 nodes where each node has the name `---`.
 
 The goal of `wk home` is to make the first command immediately more actionable.
 
-It should bsaically run `wk list` with no parent_id to get top-level nodes, then run `wk list` for each top-level node to get its direct children. Do not shell out to the `wk` binary; call the internal list function directly.
+`wk home` is a dedicated alias for:
 
-The output should be CSV only, with a single header row, and rows grouped by parent: print the parent row, then its children, then the next parent group.
+- `wk list --parent-id=null --max-depth=1 --pause-on-rate-limit --output=csv`
 
-Filter completed items (both parents and children). No sorting is applied in this command.
-
-Columns (in order):
-- group_index (1-based integer, increments per top-level parent group)
-- row_type ("parent" | "child")
-- depth (0 for parent, 1 for child)
-- id
-- name
-- note
-- parent_id
-- created_at
-- modified_at
-
-If there are no rows, print the headers and then print: `(0) rows`.
+It should use the same CSV format and traversal rules as `wk list`, including priority sorting, completed filtering, and rate-limit handling. Do not shell out to the `wk` binary; call the internal list function directly.
 
 ## Dropbox Backup Commands
 
@@ -139,4 +123,3 @@ NOTE! This file is very important. So we MUST NEVER write to it, or do anything 
 ### `wk dropbox-backup view`
 
 TO BE SPECCED
-
