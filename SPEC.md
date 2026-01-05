@@ -36,7 +36,7 @@ Since we're building this tool mainly for AI consumption, we need to do a few th
 
 For all commands, there should be two options:
     - output raw json `--output=raw-json`
-    - output concise text format `--output=text`
+    - output csv format `--output=csv`
     - output tree format `--output=tree`
 
 The default output should `--output=tree`.
@@ -45,11 +45,11 @@ The default output should `--output=tree`.
 
 No changes or filtering of any kind, just output the response as-is
 
-**Output: `text`**
+**Output: `csv`**
 
 - We should sort by created_at desc (newest first)
 - We should automatically filter completed todos
-- We should format the nodes to include only the most useful information
+- We should only include the following fields
     - id
     - name
     - note
@@ -60,11 +60,11 @@ No changes or filtering of any kind, just output the response as-is
 
 **Output: `tree`**
 
-The `tree` output is very similar to the `text` output, except as the name implies, we're going nest children within parents and use tab characters to show the hierarchy!
+The `tree` output is very similar to how workflowy actually renders in the app. As the name implies, we're going nest children within parents to show hierarchy
 
 - We should sort by created_at desc (newest first)
 - We should automatically filter completed todos
-- We should include
+- We should only include the following fields
     - id
     - name
     - note
