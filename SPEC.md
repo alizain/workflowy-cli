@@ -12,6 +12,7 @@ It should use:
 - `consola` for logging strings
 - `@clack/prompts` for asking the user questions
 - `ky` for making HTTP requests
+- `csv` and `csv-stringify` for outputting csv
 - It should use `./env.ts` for environment variables
 
 ## Environment variables
@@ -49,6 +50,8 @@ No changes or filtering of any kind, just output the response as-is
 
 - We should sort by created_at desc (newest first)
 - We should automatically filter completed todos
+- We should rely on `csv` and `csv-stringifier` to quote values for us
+- We should include headers
 - We should only include the following fields
     - id
     - name
@@ -56,7 +59,6 @@ No changes or filtering of any kind, just output the response as-is
     - parent_id
     - created_at
     - modified_at
-- This data should be outputted in a token-efficient manner
 
 **Output: `tree`**
 
@@ -70,7 +72,8 @@ The `tree` output is very similar to how workflowy actually renders in the app. 
     - note
     - created_at
     - modified_at
-- This data should be outputted in a token-efficient manner
+- Within a line, the node should have comma-separated valus
+- We should rely on `csv` and `csv-stringifier` to quote values for us
 
 ## Commands
 
