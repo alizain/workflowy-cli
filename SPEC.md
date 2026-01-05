@@ -32,22 +32,42 @@ It should authenticate using the WORKFLOWY_API_KEY in `./env.ts` and Bearer auth
 
 ## Output
 
-- For all commands, there should be two options:
-    - output raw json
-    - output specialized text format
+Since we're building this tool mainly for AI consumption, we need to do a few things to make it more context efficient.
 
-- The default output should be the specialized text format.
-- We should be able to get the full json by adding the `--raw-json` flag
+For all commands, there should be two options:
+    - output raw json `--output=raw-json`
+    - output concise text format `--output=text`
+    - output tree format `--output=tree`
 
-**Outputting specialized text format**
+The default output should `--output=tree`.
 
-Since we're building this tool mainly for AI consumption, we need to do a few things to make it more context efficient:
+**Output: `raw-json`**
+
+No changes or filtering of any kind, just output the response as-is
+
+**Output: `text`**
+
+- We should sort by created_at desc (newest first)
 - We should automatically filter completed todos
 - We should format the nodes to include only the most useful information
     - id
     - name
     - note
     - parent_id
+    - created_at
+    - modified_at
+- This data should be outputted in a token-efficient manner
+
+**Output: `tree`**
+
+The `tree` output is very similar to the `text` output, except as the name implies, we're going nest children within parents and use tab characters to show the hierarchy!
+
+- We should sort by created_at desc (newest first)
+- We should automatically filter completed todos
+- We should include
+    - id
+    - name
+    - note
     - created_at
     - modified_at
 - This data should be outputted in a token-efficient manner
