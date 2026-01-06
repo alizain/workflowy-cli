@@ -1,7 +1,13 @@
 {
   "permissions": {
     "allow": [
-      "Bash(bun run index.ts:*)"
+      "Bash(bun run index.ts:*)",
+      "mcp__tavily__tavily_search",
+      "WebFetch(domain:forwardemail.net)",
+      "Bash(bunx @steipete/bird search:*)",
+      "Bash(bunx @steipete/bird thread:*)",
+      "Bash(himalaya envelope list:*)",
+      "Bash(himalaya message read:*)"
     ]
   }
 }
